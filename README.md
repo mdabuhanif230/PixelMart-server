@@ -13,18 +13,24 @@ for the Next.js client.
 - **Uploads**: Multer — public images in `uploads/`, private product files in `private/`
 - **Validation**: Zod on every request body
 - **AI**: OpenAI-compatible `/api/ai/recommend` with a local relevance fallback
+- **Chatbot**: Google Gemini `/api/chatbot/chat` with live catalogue context and key kept server-side
 
 ## Quick start
 
 ```bash
 npm install
-cp .env.example .env        # fill in MONGODB_URI, BETTER_AUTH_SECRET, Stripe keys
+cp .env.example .env        # fill in MONGODB_URI, BETTER_AUTH_SECRET, Stripe keys, GEMINI_API_KEY
 npm run seed                # demo data (admin/seller/buyer accounts, 17 products, orders)
 npm run dev                 # http://localhost:5000
 ```
 
 `BETTER_AUTH_SECRET` **must match** the client's `BETTER_AUTH_SECRET` — it signs the
 JWT that this API verifies.
+
+The chatbot needs `GEMINI_API_KEY` (server-side only) from Google AI Studio;
+`GEMINI_MODEL` defaults to `gemini-3.5-flash-lite`. When the key is missing or the
+API is unreachable, `/api/chatbot/chat` returns a friendly canned reply with
+`source: "fallback"` so the UI never hard-errors.
 
 ## Scripts
 
@@ -34,7 +40,16 @@ JWT that this API verifies.
 | `npm run build`   | tsc → `dist/`                  |
 | `npm start`       | run the built server           |
 | `npm run seed`    | reset + populate demo data     |
-| `npx tsc --noEmit`| typecheck only                 |
+| `npm run test`    | Vitest + Supertest (in-memory MongoDB) |
+| `npm run test:watch` | watch mode                  |
+| `npm run typecheck` | typecheck only              |
+
+CI runs typecheck → test → build on every push/PR (`.github/workflows/ci.yml`).
+`mongodb-memory-server` downloads mongod in CI; locally set `MONGOMS_SYSTEM_BINARY`
+to reuse an existing binary.
+
+Note: the seeded admin password lives in `src/seed/seed.ts` for the demo only —
+replace it with a `SEED_ADMIN_PASSWORD` env value before sharing this repo.
 
 ## API surface (prefix `/api`)
 
@@ -54,6 +69,8 @@ JWT that this API verifies.
 - `GET  /admin/users` / `PATCH /admin/users/:id/role|block` — RBAC management
 - `GET  /stats/buyer|seller|admin|platform` — dashboard aggregations
 - `POST /ai/recommend` — AI product recommendations
+- `POST /chatbot/chat` — Gemini-powered support/shopping chat (public, catalog-grounded, graceful fallback)
+- `GET  /chatbot/status` — whether the Gemini key is configured
 
 Every protected route runs `verifyToken` + the appropriate role guard
 (`verifyAdmin` / `verifySeller` / `verifyBuyer`); blocked accounts are rejected
@@ -63,9 +80,14 @@ on every request because the user is re-loaded from the DB.
 
 | Role   | Email                 | Password     |
 | ------ | --------------------- | ------------ |
-| Admin  | admin@pixelmart.com   | Admin@1234   |
+| Admin  | mhabuhanif230@gmail.com | Hanif15387126 |
 | Seller | nusrat@pixelmart.com  | Seller@1234  |
 | Buyer  | rafi@pixelmart.com    | Buyer@1234   |
+
+To set a new password for the seeded admin without wiping marketplace data, run
+`npm run admin:reset-password` from `server/`. Enter and confirm the password in
+the terminal prompt; input is not displayed. This requires the server `.env` to
+point at the same MongoDB database as the client.
 
 ## Environment
 

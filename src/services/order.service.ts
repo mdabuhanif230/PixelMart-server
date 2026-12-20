@@ -3,6 +3,7 @@ import { Order, IOrder } from "../models/order.model";
 import { ApiError } from "../utils/ApiError";
 import { formatMoney } from "../utils/query";
 import { getStripe, stripeConfigured } from "./stripe.service";
+import { Notification } from "../models/notification.model";
 
 export const PLATFORM_COMMISSION_RATE = 0.1; // 10% platform commission, 90% seller net
 
@@ -107,6 +108,24 @@ export async function markOrderPaid(orderId: string, info: Partial<IOrder["payme
     )
   );
 
+  await Notification.create({
+    recipient: order.buyer,
+    title: "Payment confirmed",
+    message: `Order ${order.orderNumber} is paid. Your downloads are now available.`,
+    type: "order",
+    href: `/dashboard/buyer/purchases`,
+  });
+
+  const sellerIds = [...new Set(order.items.map((item) => String(item.seller)))];
+  const sellerNotifications = sellerIds.map((sellerId) => ({
+    recipient: sellerId,
+    title: "A product just sold",
+    message: `One of your products was included in paid order ${order.orderNumber}.`,
+    type: "order" as const,
+    href: "/dashboard/seller/sales",
+  }));
+  if (sellerNotifications.length) await Notification.insertMany(sellerNotifications);
+
   return order;
 }
 
@@ -116,5 +135,12 @@ export async function markOrderFailed(orderId: string) {
   order.status = "failed";
   order.payment.status = "failed";
   await order.save();
+  await Notification.create({
+    recipient: order.buyer,
+    title: "Payment needs attention",
+    message: `Payment for order ${order.orderNumber} was not completed. Please try again.`,
+    type: "warning",
+    href: "/checkout",
+  });
   return order;
 }

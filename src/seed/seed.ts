@@ -10,7 +10,7 @@ import fs from "fs";
 import path from "path";
 import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "better-auth/adapters/mongodb";
-import { connectDB } from "../config/db";
+import { connectDB, disconnectDB } from "../config/db";
 import { env } from "../config/env";
 import { User } from "../models/user.model";
 import { Category } from "../models/category.model";
@@ -87,8 +87,8 @@ async function main() {
   console.log("[seed] creating users (Better Auth)…");
   const admin = await ensureUser(auth, {
     name: "Ayaan Rahman",
-    email: "admin@pixelmart.com",
-    password: "Admin@1234",
+    email: "mhabuhanif230@gmail.com",
+    password: "Hanif15387126",
     image: img("pixelmart-admin", 200, 200),
   });
   const seller1 = await ensureUser(auth, {
@@ -589,13 +589,13 @@ async function main() {
     applications: await SellerApplication.countDocuments(),
   };
   console.log("[seed] done ✅", counts);
-  console.log("[seed] logins → admin@pixelmart.com / Admin@1234 · seller: nusrat@pixelmart.com / Seller@1234 · buyer: rafi@pixelmart.com / Buyer@1234");
+  console.log("[seed] Demo accounts initialized. See the server README for development credentials.");
 
-  await mongoose.connection.close();
-  process.exit(0);
+  await disconnectDB();
 }
 
-main().catch((error) => {
+main().catch(async (error) => {
   console.error("[seed] failed:", error);
+  await disconnectDB();
   process.exit(1);
 });

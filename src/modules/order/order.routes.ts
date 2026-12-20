@@ -11,7 +11,7 @@ import { catchAsync } from "../../utils/catchAsync";
 import { pagination } from "../../utils/query";
 import { verifyToken } from "../../middleware/verifyToken";
 import { requireAuth, verifyAdmin, verifyBuyer } from "../../middleware/roles";
-import { createCheckoutSession, markOrderFailed } from "../../services/order.service";
+import { createCheckoutSession, markOrderFailed, markOrderPaid } from "../../services/order.service";
 import { PRIVATE_DIR } from "../../middleware/upload";
 
 export const orderRouter = Router();
@@ -131,18 +131,12 @@ orderRouter.get(
             .charges.list({ payment_intent: intent.id, limit: 1 })
             .catch(() => null);
           const details = charge?.data?.[0]?.payment_method_details;
-          order.status = "paid";
-          order.payment.status = "paid";
-          order.payment.paidAt = new Date();
-          order.payment.transactionId = intent.id;
-          order.payment.cardBrand = details?.card?.brand ?? "";
-          order.payment.last4 = details?.card?.last4 ?? "";
-          await order.save();
-          // credit sales
-          for (const item of order.items) {
-            await Product.updateOne({ _id: item.product }, { $inc: { totalSales: item.quantity } });
-          }
-          return res.json({ success: true, order, verified: true });
+          const paidOrder = await markOrderPaid(String(order._id), {
+            transactionId: intent.id,
+            cardBrand: details?.card?.brand ?? "",
+            last4: details?.card?.last4 ?? "",
+          });
+          return res.json({ success: true, order: paidOrder ?? order, verified: true });
         }
         if (intent.status === "requires_payment_method") {
           order.status = "failed";
@@ -154,7 +148,7 @@ orderRouter.get(
       }
     }
 
-    res.json({ success: true, order, verified: order.status === "paid" });
+    res.json({ success: true, order, verified: false });
   })
 );
 

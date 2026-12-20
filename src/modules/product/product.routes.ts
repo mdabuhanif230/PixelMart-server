@@ -22,12 +22,12 @@ import {
 export const productRouter = Router();
 
 /* public */
-productRouter.get("/", attachOptionalUser, getProducts);
-productRouter.get("/featured", getFeatured);
-productRouter.get("/trending", getTrending);
-productRouter.get("/recent", getRecent);
-productRouter.get("/best-selling", getBestSelling);
-productRouter.get("/:id", attachOptionalUser, getProductById);
+productRouter.get("/products", attachOptionalUser, getProducts);
+productRouter.get("/products/featured", getFeatured);
+productRouter.get("/products/trending", getTrending);
+productRouter.get("/products/recent", getRecent);
+productRouter.get("/products/best-selling", getBestSelling);
+productRouter.get("/products/:id", attachOptionalUser, getProductById);
 
 /* seller — ownership enforced inside the controller (seller === req.user) */
 productRouter.post("/seller/products", verifyToken, verifySeller, productUpload, createProduct);

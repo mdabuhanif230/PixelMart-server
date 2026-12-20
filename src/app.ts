@@ -16,7 +16,9 @@ import { userRouter } from "./modules/user/user.routes";
 import { adminRouter } from "./modules/admin/admin.routes";
 import { statsRouter } from "./modules/stats/stats.routes";
 import { aiRouter } from "./modules/ai/ai.routes";
+import { chatbotRouter } from "./modules/chatbot/chatbot.routes";
 import { productRouter } from "./modules/product/product.routes";
+import { notificationRouter } from "./modules/notification/notification.routes";
 
 export function createApp() {
   const app = express();
@@ -74,9 +76,17 @@ export function createApp() {
     legacyHeaders: false,
     message: { success: false, message: "AI recommendation limit reached — try again shortly." },
   });
+  const chatLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 60,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { success: false, message: "Chat limit reached — please try again in a few minutes." },
+  });
 
   app.use("/api", apiLimiter);
   app.use("/api/ai", aiLimiter);
+  app.use("/api/chatbot", chatLimiter);
 
   /* ---- routes ---- */
   app.use("/api/health", healthRouter);
@@ -86,9 +96,11 @@ export function createApp() {
   app.use("/api/payments", paymentRouter);
   app.use("/api", sellerRouter); // /applications, /creators, /admin/applications, /profile
   app.use("/api", userRouter); // /me, /wishlist
-  app.use("/api", adminRouter); // /admin/users
+  app.use("/api/admin", adminRouter); // /users, /users/:id, /users/:id/role|block
   app.use("/api/stats", statsRouter);
+  app.use("/api/notifications", notificationRouter);
   app.use("/api/ai", aiRouter);
+  app.use("/api/chatbot", chatbotRouter);
   app.use("/api", productRouter); // last: /products catch-alls
 
   /* ---- errors ---- */

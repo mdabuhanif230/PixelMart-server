@@ -36,5 +36,10 @@ export const env = {
   aiBaseUrl: process.env.AI_BASE_URL ?? "https://api.openai.com/v1",
   aiModel: process.env.AI_MODEL ?? "gpt-4o-mini",
 
+  // Customer-facing chatbot — Google Gemini (key never leaves the server).
+  geminiApiKey: process.env.GEMINI_API_KEY ?? "",
+  geminiBaseUrl: process.env.GEMINI_BASE_URL ?? "https://generativelanguage.googleapis.com/v1beta",
+  geminiModel: process.env.GEMINI_MODEL ?? "gemini-3.5-flash-lite",
+
   maxFileSizeMb: Number(process.env.MAX_FILE_SIZE_MB ?? 20),
 };

@@ -10,6 +10,7 @@ import { catchAsync } from "../../utils/catchAsync";
 import { pagination } from "../../utils/query";
 import { verifyToken } from "../../middleware/verifyToken";
 import { requireAuth, verifyAdmin, verifyBuyer, verifySeller } from "../../middleware/roles";
+import { Notification } from "../../models/notification.model";
 
 export const sellerRouter = Router();
 
@@ -43,6 +44,19 @@ sellerRouter.post(
       application = await existing.save();
     } else {
       application = await SellerApplication.create({ ...body, user: user._id });
+    }
+
+    const admins = await User.find({ role: "admin", isBlocked: false }).select("_id").lean();
+    if (admins.length) {
+      await Notification.insertMany(
+        admins.map((admin) => ({
+          recipient: admin._id,
+          title: "New seller application",
+          message: `${application.storeName} submitted an application for review.`,
+          type: "application",
+          href: "/dashboard/admin/sellers",
+        }))
+      );
     }
 
     res.status(201).json({
@@ -122,6 +136,17 @@ sellerRouter.patch(
     if (body.status === "approved") {
       await User.updateOne({ _id: application.user }, { $set: { role: "seller" } });
     }
+
+    await Notification.create({
+      recipient: application.user,
+      title: body.status === "approved" ? "Seller application approved" : "Seller application update",
+      message:
+        body.status === "approved"
+          ? `Congratulations! ${application.storeName} is now approved.`
+          : `Your application was not approved.${body.note ? ` Reason: ${body.note}` : ""}`,
+      type: body.status === "approved" ? "success" : "warning",
+      href: body.status === "approved" ? "/dashboard/seller" : "/become-seller",
+    });
 
     res.json({ success: true, message: `Application ${body.status}.`, application });
   })
