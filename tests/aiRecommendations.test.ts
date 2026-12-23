@@ -111,4 +111,3 @@ describe("GET /api/ai/for-you", () => {
     expect(response.body.products.map((product: { _id: string }) => product._id)).not.toContain(String(purchased._id));
   });
 });
-

@@ -24,4 +24,3 @@ main()
   .finally(async () => {
     await disconnectDB();
   });
-

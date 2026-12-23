@@ -169,4 +169,3 @@ describe("embedded notifications", () => {
     expect(await mongoose.connection.db!.listCollections({ name: "notifications" }).hasNext()).toBe(true);
   });
 });
-

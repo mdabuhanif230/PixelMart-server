@@ -36,4 +36,3 @@ export async function addNotifications(inputs: NotificationInput[]) {
     }))
   );
 }
-

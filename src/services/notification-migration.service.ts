@@ -157,4 +157,3 @@ export async function migrateLegacyNotifications(
     console.log("[notification-migration] legacy collection retained; pass --drop-legacy after backend rollout.");
   }
 }
-

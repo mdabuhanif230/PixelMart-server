@@ -13,4 +13,3 @@ uploadRouter.post("/image", verifyToken, uploadImage, (req, res, next) => {
     image: `/uploads/${req.file.filename}`,
   });
 });
-
