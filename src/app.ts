@@ -101,6 +101,8 @@ export function createApp() {
   app.use("/api/admin", adminRouter); // /users, /users/:id, /users/:id/role|block
   app.use("/api/stats", statsRouter);
   app.use("/api/notifications", notificationRouter);
+  app.use("/api/preview-rooms", previewRoomRouter);
+  app.use("/api/upload", uploadRouter);
   app.use("/api/ai", aiRouter);
   app.use("/api/chatbot", chatbotRouter);
   app.use("/api", productRouter); // last: /products catch-alls
