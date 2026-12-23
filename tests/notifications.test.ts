@@ -84,3 +84,25 @@ describe("embedded notifications", () => {
     expect(otherResponse.status).toBe(404);
   });
 
+  it("marks every unread notification read", async () => {
+    await User.updateOne(
+      { _id: buyerId },
+      {
+        $push: {
+          notifications: {
+            title: "Unread",
+            message: "Test message",
+            type: "info",
+            href: "",
+            read: false,
+          },
+        },
+      }
+    );
+
+    const response = await request(app)
+      .patch("/api/notifications/read-all")
+      .set("Authorization", `Bearer ${buyerToken}`);
+    const updatedBuyer = await User.findById(buyerId);
+
+    expect(response.status).toBe(200);
