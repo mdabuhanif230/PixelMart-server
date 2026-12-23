@@ -41,3 +41,25 @@ describe("embedded notifications", () => {
       .get("/api/notifications")
       .set("Authorization", `Bearer ${buyerToken}`);
 
+    expect(response.status).toBe(200);
+    expect(response.body.notifications).toHaveLength(30);
+    expect(response.body.notifications[0].title).toBe("Notification 30");
+    expect(response.body.unreadCount).toBe(30);
+    expect(response.body.notifications[0].recipient).toBe(buyerId);
+  });
+
+  it("marks one notification read only for its owner", async () => {
+    await addNotifications([{
+      recipient: buyerId,
+      title: "Mine",
+      message: "My notification",
+      type: "info",
+      href: "",
+    }]);
+    const buyer = await User.findById(buyerId);
+    const [notification] = buyer!.notifications;
+    const other = await User.create({
+      name: "Other buyer",
+      email: "other@test.dev",
+      role: "buyer",
+      notifications: [{
