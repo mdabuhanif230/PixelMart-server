@@ -30,3 +30,34 @@ function getRoom(id: string): PreviewRoom {
   if (!room) {
     room = {
       state: { accent: "#8b5cf6", device: "desktop", headline: "Build something brilliant" },
+      clients: new Set(),
+      participants: new Map(),
+      touchedAt: now,
+    };
+    rooms.set(id, room);
+  }
+  room.touchedAt = now;
+  return room;
+}
+
+function viewerCount(room: PreviewRoom): number {
+  const now = Date.now();
+  for (const [clientId, lastSeen] of room.participants) {
+    if (now - lastSeen > PRESENCE_TTL_MS) room.participants.delete(clientId);
+  }
+  return Math.max(1, room.participants.size);
+}
+
+function send(response: Response, message: object) {
+  response.write(`data: ${JSON.stringify(message)}\n\n`);
+}
+
+function broadcast(room: PreviewRoom, message: object) {
+  const payload = { ...message, viewerCount: viewerCount(room) };
+  for (const client of room.clients) {
+    try {
+      send(client.response, payload);
+    } catch {
+      room.clients.delete(client);
+    }
+  }
