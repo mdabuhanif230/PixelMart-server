@@ -17,8 +17,10 @@ import { adminRouter } from "./modules/admin/admin.routes";
 import { statsRouter } from "./modules/stats/stats.routes";
 import { aiRouter } from "./modules/ai/ai.routes";
 import { chatbotRouter } from "./modules/chatbot/chatbot.routes";
+import { uploadRouter } from "./modules/upload/upload.routes";
 import { productRouter } from "./modules/product/product.routes";
 import { notificationRouter } from "./modules/notification/notification.routes";
+import { previewRoomRouter } from "./modules/preview/previewRoom.routes";
 
 export function createApp() {
   const app = express();
