@@ -20,3 +20,24 @@ beforeEach(async () => {
   buyerId = String(buyer._id);
   buyerToken = signToken({ sub: buyerId, email: buyer.email, role: buyer.role, name: buyer.name });
 });
+
+describe("embedded notifications", () => {
+  it("returns the newest 30 notifications and counts unread items across the full list", async () => {
+    for (let index = 0; index < 31; index += 1) {
+      await addNotifications([{
+        recipient: buyerId,
+        title: `Notification ${index}`,
+        message: "Test message",
+        type: "info",
+        href: "",
+      }]);
+      if (index === 0) {
+        await User.updateOne({ _id: buyerId }, { $set: { "notifications.0.read": true } });
+      }
+      await new Promise((resolve) => setTimeout(resolve, 2));
+    }
+
+    const response = await request(app)
+      .get("/api/notifications")
+      .set("Authorization", `Bearer ${buyerToken}`);
+
