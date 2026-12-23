@@ -71,7 +71,8 @@ replace it with a `SEED_ADMIN_PASSWORD` env value before sharing this repo.
 - `GET  /sellers/sales` — per-item ledger with gross/fee/net (aggregation)
 - `GET  /admin/users` / `PATCH /admin/users/:id/role|block` — RBAC management
 - `GET  /stats/buyer|seller|admin|platform` — dashboard aggregations
-- `POST /ai/recommend` — AI product recommendations
+- `POST /ai/recommend` — query-based AI product recommendations from the live catalogue (with local fallback)
+- `GET /ai/for-you` — personalized approved-product picks from saved and purchased products; guests get popular picks
 - `POST /chatbot/chat` — Gemini-powered support/shopping chat (public, catalog-grounded, graceful fallback)
 - `GET  /chatbot/status` — whether the Gemini key is configured
 
