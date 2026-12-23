@@ -59,6 +59,7 @@ replace it with a `SEED_ADMIN_PASSWORD` env value before sharing this repo.
 - `GET  /categories` — categories + product counts (aggregation)
 - `GET  /products` — search / filter / sort / pagination (server-side), plus
   `/featured`, `/trending`, `/recent`, `/best-selling`
+- `POST /upload/image` — authenticated profile image upload (max 5 MB)
 - `POST /products/seller/products` — multipart create (`file`, `thumbnail`, `previews`)
 - `PATCH /admin/products/:id/status` — approve / reject (reason) / archive
 - `POST /orders` — checkout with **DB-frozen prices** → Stripe PaymentIntent
