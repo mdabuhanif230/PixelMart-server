@@ -42,12 +42,31 @@ notificationRouter.patch(
   verifyToken,
   catchAsync(async (req: Request, res: Response) => {
     if (!Types.ObjectId.isValid(req.params.id)) throw ApiError.badRequest("Invalid notification id");
-    const notification = await Notification.findOneAndUpdate(
-      { _id: req.params.id, recipient: req.user!._id },
-      { $set: { read: true } },
+    const user = await User.findOneAndUpdate(
+      { _id: req.user!._id, "notifications._id": new Types.ObjectId(req.params.id) },
+      {
+        $set: {
+          "notifications.$.read": true,
+          "notifications.$.updatedAt": new Date(),
+        },
+      },
       { new: true }
-    );
+    ).select("notifications");
+    const notification = user?.notifications.find((item) => String(item._id) === req.params.id);
     if (!notification) throw ApiError.notFound("Notification not found");
-    res.json({ success: true, notification });
+    res.json({
+      success: true,
+      notification: {
+        _id: notification._id,
+        title: notification.title,
+        message: notification.message,
+        type: notification.type,
+        href: notification.href,
+        read: notification.read,
+        createdAt: notification.createdAt,
+        updatedAt: notification.updatedAt,
+        recipient: req.user!._id,
+      },
+    });
   })
 );
