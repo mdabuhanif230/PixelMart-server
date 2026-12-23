@@ -118,3 +118,43 @@ export async function migrateLegacyNotifications(
     console.log("[notification-migration] dry run only; pass --apply to migrate.");
     return;
   }
+
+  if (records.length) {
+    await User.bulkWrite(
+      records.map(({ recipient, notification }) => ({
+        updateOne: {
+          filter: { _id: recipient, "notifications._id": { $ne: notification._id } },
+          update: { $push: { notifications: notification } },
+        },
+      })),
+      { ordered: true }
+    );
+  }
+
+  const verifiedEmbeddings = ids.length
+    ? await userCollection
+        .find({ "notifications._id": { $in: ids } }, { projection: { _id: 1, "notifications._id": 1 } })
+        .toArray()
+    : [];
+  const verifiedOwners = new Map<string, string>();
+  for (const user of verifiedEmbeddings) {
+    for (const notification of user.notifications ?? []) {
+      verifiedOwners.set(String(notification._id), String(user._id));
+    }
+  }
+  const missing = records.filter(
+    ({ recipient, notification }) => verifiedOwners.get(String(notification._id)) !== String(recipient)
+  );
+  if (missing.length) {
+    throw new Error(`${missing.length} notification(s) failed verification; the legacy collection was retained.`);
+  }
+
+  console.log(`[notification-migration] verified records=${records.length}`);
+  if (options.dropLegacy) {
+    await legacyCollection.drop();
+    console.log("[notification-migration] legacy collection dropped after successful verification.");
+  } else {
+    console.log("[notification-migration] legacy collection retained; pass --drop-legacy after backend rollout.");
+  }
+}
+
