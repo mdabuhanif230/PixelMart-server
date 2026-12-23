@@ -135,12 +135,12 @@ export async function markOrderFailed(orderId: string) {
   order.status = "failed";
   order.payment.status = "failed";
   await order.save();
-  await Notification.create({
+  await addNotifications([{
     recipient: order.buyer,
     title: "Payment needs attention",
     message: `Payment for order ${order.orderNumber} was not completed. Please try again.`,
     type: "warning",
     href: "/checkout",
-  });
+  }]);
   return order;
 }
