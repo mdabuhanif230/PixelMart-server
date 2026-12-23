@@ -146,7 +146,7 @@ sellerRouter.patch(
           : `Your application was not approved.${body.note ? ` Reason: ${body.note}` : ""}`,
       type: body.status === "approved" ? "success" : "warning",
       href: body.status === "approved" ? "/dashboard/seller" : "/become-seller",
-    });
+    }]);
 
     res.json({ success: true, message: `Application ${body.status}.`, application });
   })
