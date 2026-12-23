@@ -10,7 +10,7 @@ import { catchAsync } from "../../utils/catchAsync";
 import { pagination } from "../../utils/query";
 import { verifyToken } from "../../middleware/verifyToken";
 import { requireAuth, verifyAdmin, verifyBuyer, verifySeller } from "../../middleware/roles";
-import { Notification } from "../../models/notification.model";
+import { addNotifications } from "../notification/notification.service";
 
 export const sellerRouter = Router();
 
