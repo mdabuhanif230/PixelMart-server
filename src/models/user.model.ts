@@ -1,6 +1,18 @@
 import { Schema, model, Types } from "mongoose";
 
 export type UserRole = "admin" | "seller" | "buyer";
+export type NotificationType = "info" | "success" | "warning" | "order" | "application" | "product";
+
+export interface IUserNotification {
+  _id: Types.ObjectId;
+  title: string;
+  message: string;
+  type: NotificationType;
+  href: string;
+  read: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+}
 
 export interface IUser {
   _id: Types.ObjectId;
