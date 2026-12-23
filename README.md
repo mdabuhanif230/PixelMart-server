@@ -93,6 +93,14 @@ To set a new password for the seeded admin without wiping marketplace data, run
 the terminal prompt; input is not displayed. This requires the server `.env` to
 point at the same MongoDB database as the client.
 
+Notifications are embedded in user records. `npm run migrate:notifications`
+only reports the legacy notification count by default. After deploying the
+embedded-notification backend, verify the configured database and run
+`npm run migrate:notifications -- --apply --drop-legacy --backend-updated`.
+The script verifies each migrated notification before dropping the old
+`notifications` collection and refuses to drop it if a recipient or record
+cannot be verified.
+
 ## Environment
 
 See `.env.example` — all secrets live in `.env` (git-ignored). Never expose
