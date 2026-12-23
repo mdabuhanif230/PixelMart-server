@@ -27,3 +27,31 @@ async function createProduct(
     fileKey: `${values.name}.zip`,
     fileName: `${values.name}.zip`,
     fileType: "ZIP",
+    price: 10,
+    status: "approved",
+  });
+}
+
+describe("GET /api/ai/for-you", () => {
+  it("serves popular approved products to guests", async () => {
+    const seller = await User.create({ name: "Seller", email: "seller@test.dev", role: "seller" });
+    await createProduct(seller._id, { name: "Popular", categoryName: "UI Kits", totalSales: 20 });
+    await createProduct(seller._id, { name: "Pending", categoryName: "UI Kits" }).then((product) =>
+      Product.updateOne({ _id: product._id }, { status: "pending" })
+    );
+
+    const response = await request(app).get("/api/ai/for-you");
+
+    expect(response.status).toBe(200);
+    expect(response.body.source).toBe("popular");
+    expect(response.body.products.map((product: { name: string }) => product.name)).toEqual(["Popular"]);
+  });
+
+  it("ranks by wishlist and purchase interests while excluding saved and purchased products", async () => {
+    const seller = await User.create({ name: "Seller", email: "seller@test.dev", role: "seller" });
+    const buyer = await User.create({ name: "Buyer", email: "buyer@test.dev", role: "buyer" });
+    const saved = await createProduct(seller._id, {
+      name: "Saved dashboard kit",
+      categoryName: "UI Kits",
+      tags: ["dashboard"],
+    });
