@@ -48,7 +48,7 @@ sellerRouter.post(
 
     const admins = await User.find({ role: "admin", isBlocked: false }).select("_id").lean();
     if (admins.length) {
-      await Notification.insertMany(
+      await addNotifications(
         admins.map((admin) => ({
           recipient: admin._id,
           title: "New seller application",
