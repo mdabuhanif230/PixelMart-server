@@ -3,7 +3,7 @@ import { Order, IOrder } from "../models/order.model";
 import { ApiError } from "../utils/ApiError";
 import { formatMoney } from "../utils/query";
 import { getStripe, stripeConfigured } from "./stripe.service";
-import { Notification } from "../models/notification.model";
+import { addNotifications } from "../modules/notification/notification.service";
 
 export const PLATFORM_COMMISSION_RATE = 0.1; // 10% platform commission, 90% seller net
 
