@@ -106,3 +106,24 @@ describe("embedded notifications", () => {
     const updatedBuyer = await User.findById(buyerId);
 
     expect(response.status).toBe(200);
+    expect(response.body.unreadCount).toBe(0);
+    expect(updatedBuyer?.notifications.every((notification) => notification.read)).toBe(true);
+  });
+
+  it("migrates legacy notifications idempotently and drops only after verification", async () => {
+    const createdAt = new Date("2025-01-01T00:00:00.000Z");
+    const notificationId = new Types.ObjectId();
+    await mongoose.connection.collection("notifications").insertOne({
+      _id: notificationId,
+      recipient: new Types.ObjectId(buyerId),
+      title: "Legacy notification",
+      message: "Preserve this message",
+      type: "order",
+      href: "/dashboard/buyer/purchases",
+      read: false,
+      createdAt,
+      updatedAt: createdAt,
+    });
+
+    const db = mongoose.connection.db!;
+    await migrateLegacyNotifications(db, { apply: true, dropLegacy: false, backendUpdated: false });
