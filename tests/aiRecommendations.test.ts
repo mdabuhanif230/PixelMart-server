@@ -84,3 +84,31 @@ describe("GET /api/ai/for-you", () => {
         discountPrice: purchased.price,
         quantity: 1,
         gross: purchased.price,
+        commission: 1,
+        net: 9,
+      }],
+      subtotal: purchased.price,
+      total: purchased.price,
+      status: "paid",
+      payment: { gateway: "stripe", status: "paid" },
+      orderNumber: "PM-RECOMMENDATION-1",
+    });
+    const token = signToken({
+      sub: String(buyer._id),
+      email: buyer.email,
+      role: buyer.role,
+      name: buyer.name,
+    });
+
+    const response = await request(app)
+      .get("/api/ai/for-you")
+      .set("Authorization", `Bearer ${token}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body.source).toBe("personalized");
+    expect(response.body.products.map((product: { _id: string }) => product._id)).toContain(String(match._id));
+    expect(response.body.products.map((product: { _id: string }) => product._id)).not.toContain(String(saved._id));
+    expect(response.body.products.map((product: { _id: string }) => product._id)).not.toContain(String(purchased._id));
+  });
+});
+
