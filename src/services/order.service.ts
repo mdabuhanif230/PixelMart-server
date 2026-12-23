@@ -108,13 +108,13 @@ export async function markOrderPaid(orderId: string, info: Partial<IOrder["payme
     )
   );
 
-  await Notification.create({
+  await addNotifications([{
     recipient: order.buyer,
     title: "Payment confirmed",
     message: `Order ${order.orderNumber} is paid. Your downloads are now available.`,
     type: "order",
     href: `/dashboard/buyer/purchases`,
-  });
+  }]);
 
   const sellerIds = [...new Set(order.items.map((item) => String(item.seller)))];
   const sellerNotifications = sellerIds.map((sellerId) => ({
