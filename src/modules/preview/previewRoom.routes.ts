@@ -61,3 +61,35 @@ function broadcast(room: PreviewRoom, message: object) {
       room.clients.delete(client);
     }
   }
+}
+
+function invalid(res: Response, message: string) {
+  return res.status(400).json({ success: false, message });
+}
+
+export const previewRoomRouter = Router();
+
+previewRoomRouter.get("/:roomId/events", (req: Request, res: Response) => {
+  const roomId = RoomIdSchema.safeParse(req.params.roomId);
+  const clientId = ClientIdSchema.safeParse(req.query.clientId);
+  if (!roomId.success || !clientId.success) return invalid(res, "Invalid preview room or client id.");
+
+  const room = getRoom(roomId.data);
+  const existingCount = viewerCount(room);
+  const client: RoomClient = { id: clientId.data, response: res };
+  room.participants.set(client.id, Date.now());
+  room.clients.add(client);
+  res.status(200).set({
+    "Content-Type": "text/event-stream; charset=utf-8",
+    "Cache-Control": "no-cache, no-transform",
+    Connection: "keep-alive",
+    "X-Accel-Buffering": "no",
+  });
+  res.flushHeaders();
+  res.write("retry: 4000\n\n");
+  send(res, { type: "snapshot", state: room.state, viewerCount: viewerCount(room), sourceId: client.id });
+  if (viewerCount(room) !== existingCount) broadcast(room, { type: "presence" });
+
+  const heartbeat = setInterval(() => res.write(": keepalive\n\n"), 15000);
+  res.on("close", () => {
+    clearInterval(heartbeat);
