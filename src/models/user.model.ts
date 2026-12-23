@@ -32,9 +32,28 @@ export interface IUser {
   phone?: string;
   /** Embedded wishlist (optional feature) — product ids, no extra collection */
   wishlist: Types.ObjectId[];
+  /** Embedded notifications avoid creating a separate marketplace collection. */
+  notifications: IUserNotification[];
   createdAt: Date;
   updatedAt: Date;
 }
+
+const userNotificationSchema = new Schema<IUserNotification>(
+  {
+    title: { type: String, required: true, trim: true, maxlength: 120 },
+    message: { type: String, required: true, trim: true, maxlength: 500 },
+    type: {
+      type: String,
+      enum: ["info", "success", "warning", "order", "application", "product"],
+      default: "info",
+    },
+    href: { type: String, default: "", maxlength: 300 },
+    read: { type: Boolean, default: false },
+    createdAt: { type: Date, default: Date.now },
+    updatedAt: { type: Date, default: Date.now },
+  },
+  { timestamps: false }
+);
 
 const userSchema = new Schema<IUser>(
   {
