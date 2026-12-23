@@ -149,3 +149,24 @@ describe("embedded notifications", () => {
   it("retains the legacy collection when a recipient cannot be verified", async () => {
     await mongoose.connection.collection("notifications").insertOne({
       _id: new Types.ObjectId(),
+      recipient: new Types.ObjectId(),
+      title: "Orphan notification",
+      message: "Must not be dropped",
+      type: "info",
+      href: "",
+      read: false,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
+
+    await expect(
+      migrateLegacyNotifications(mongoose.connection.db!, {
+        apply: true,
+        dropLegacy: true,
+        backendUpdated: true,
+      })
+    ).rejects.toThrow(/no user record/);
+    expect(await mongoose.connection.db!.listCollections({ name: "notifications" }).hasNext()).toBe(true);
+  });
+});
+
