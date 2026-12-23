@@ -12,7 +12,8 @@ for the Next.js client.
 - **Payments**: Stripe PaymentIntents + webhook (raw-body signature verification)
 - **Uploads**: Multer — public images in `uploads/`, private product files in `private/`
 - **Validation**: Zod on every request body
-- **AI**: OpenAI-compatible `/api/ai/recommend` with a local relevance fallback
+- **AI discovery**: query-based `/api/ai/recommend` through Express, plus a local relevance fallback
+- **Personalized picks**: `/api/ai/for-you` ranks approved products from wishlist and paid-purchase interests without adding a collection
 - **Chatbot**: Google Gemini `/api/chatbot/chat` with live catalogue context and key kept server-side
 
 ## Quick start
