@@ -1,6 +1,6 @@
 import { Router, Request, Response } from "express";
 import { Types } from "mongoose";
-import { Notification } from "../../models/notification.model";
+import { User } from "../../models/user.model";
 import { ApiError } from "../../utils/ApiError";
 import { catchAsync } from "../../utils/catchAsync";
 import { verifyToken } from "../../middleware/verifyToken";
