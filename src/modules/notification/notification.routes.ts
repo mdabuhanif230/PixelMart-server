@@ -27,9 +27,11 @@ notificationRouter.patch(
   "/read-all",
   verifyToken,
   catchAsync(async (req: Request, res: Response) => {
-    await Notification.updateMany(
-      { recipient: req.user!._id, read: false },
-      { $set: { read: true } }
+    const now = new Date();
+    await User.updateOne(
+      { _id: req.user!._id, "notifications.read": false },
+      { $set: { "notifications.$[notification].read": true, "notifications.$[notification].updatedAt": now } },
+      { arrayFilters: [{ "notification.read": false }] }
     );
     res.json({ success: true, unreadCount: 0 });
   })
