@@ -89,5 +89,9 @@ describe("checkout & commission math", () => {
     const product = await Product.findById(productId);
     expect(product?.totalSales).toBe(1);
     expect(mongoose.isValidObjectId(String(order._id))).toBe(true);
+    const buyer = await User.findById(buyerId);
+    const seller = await User.findById(sellerId);
+    expect(buyer?.notifications).toHaveLength(1);
+    expect(seller?.notifications).toHaveLength(1);
   });
 });
