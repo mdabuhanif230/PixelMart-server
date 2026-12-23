@@ -137,7 +137,7 @@ sellerRouter.patch(
       await User.updateOne({ _id: application.user }, { $set: { role: "seller" } });
     }
 
-    await Notification.create({
+    await addNotifications([{
       recipient: application.user,
       title: body.status === "approved" ? "Seller application approved" : "Seller application update",
       message:
