@@ -124,7 +124,7 @@ export async function markOrderPaid(orderId: string, info: Partial<IOrder["payme
     type: "order" as const,
     href: "/dashboard/seller/sales",
   }));
-  if (sellerNotifications.length) await Notification.insertMany(sellerNotifications);
+  if (sellerNotifications.length) await addNotifications(sellerNotifications);
 
   return order;
 }
