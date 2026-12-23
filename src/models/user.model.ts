@@ -66,6 +66,7 @@ const userSchema = new Schema<IUser>(
     bio: { type: String, default: "", maxlength: 500 },
     phone: { type: String, default: "", maxlength: 30 },
     wishlist: [{ type: Schema.Types.ObjectId, ref: "Product" }],
+    notifications: { type: [userNotificationSchema], default: [] },
   },
   {
     // Better Auth (mongodb adapter) owns this collection's timestamps
