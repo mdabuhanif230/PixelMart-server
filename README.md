@@ -44,6 +44,7 @@ API is unreachable, `/api/chatbot/chat` returns a friendly canned reply with
 | `npm run test`    | Vitest + Supertest (in-memory MongoDB) |
 | `npm run test:watch` | watch mode                  |
 | `npm run typecheck` | typecheck only              |
+| `npm run migrate:notifications` | dry-run legacy notification migration |
 
 CI runs typecheck → test → build on every push/PR (`.github/workflows/ci.yml`).
 `mongodb-memory-server` downloads mongod in CI; locally set `MONGOMS_SYSTEM_BINARY`
