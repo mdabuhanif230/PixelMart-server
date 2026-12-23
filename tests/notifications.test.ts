@@ -63,3 +63,24 @@ describe("embedded notifications", () => {
       email: "other@test.dev",
       role: "buyer",
       notifications: [{
+        title: "Private",
+        message: "Other user's notification",
+        type: "info",
+        href: "",
+      }],
+    });
+
+    const ownResponse = await request(app)
+      .patch(`/api/notifications/${notification._id}/read`)
+      .set("Authorization", `Bearer ${buyerToken}`);
+    const otherNotificationId = String(other.notifications[0]._id);
+    const otherResponse = await request(app)
+      .patch(`/api/notifications/${otherNotificationId}/read`)
+      .set("Authorization", `Bearer ${buyerToken}`);
+
+    expect(ownResponse.status).toBe(200);
+    expect(ownResponse.body.notification.read).toBe(true);
+    expect(ownResponse.body.notification.recipient).toBe(buyerId);
+    expect(otherResponse.status).toBe(404);
+  });
+
