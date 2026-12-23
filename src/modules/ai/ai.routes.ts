@@ -14,6 +14,10 @@ const schema = z.object({
   limit: z.coerce.number().int().min(1).max(8).optional().default(6),
 });
 
+const forYouSchema = z.object({
+  limit: z.coerce.number().int().min(1).max(8).optional().default(4),
+});
+
 interface CatalogEntry {
   id: string;
   name: string;
