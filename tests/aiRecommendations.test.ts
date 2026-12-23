@@ -55,3 +55,32 @@ describe("GET /api/ai/for-you", () => {
       categoryName: "UI Kits",
       tags: ["dashboard"],
     });
+    const purchased = await createProduct(seller._id, {
+      name: "Purchased dashboard kit",
+      categoryName: "UI Kits",
+      tags: ["dashboard"],
+    });
+    const match = await createProduct(seller._id, {
+      name: "Fresh dashboard kit",
+      categoryName: "UI Kits",
+      tags: ["dashboard"],
+    });
+    await createProduct(seller._id, {
+      name: "Popular font pack",
+      categoryName: "Fonts",
+      tags: ["typography"],
+      totalSales: 1000,
+    });
+    buyer.wishlist.push(saved._id);
+    await buyer.save();
+    await Order.create({
+      buyer: buyer._id,
+      items: [{
+        product: purchased._id,
+        seller: seller._id,
+        title: purchased.name,
+        thumbnail: purchased.thumbnail,
+        price: purchased.price,
+        discountPrice: purchased.price,
+        quantity: 1,
+        gross: purchased.price,
