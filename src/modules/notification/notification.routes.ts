@@ -11,13 +11,13 @@ notificationRouter.get(
   "/",
   verifyToken,
   catchAsync(async (req: Request, res: Response) => {
-    const [notifications, unreadCount] = await Promise.all([
-      Notification.find({ recipient: req.user!._id })
-        .sort({ createdAt: -1 })
-        .limit(30)
-        .lean(),
-      Notification.countDocuments({ recipient: req.user!._id, read: false }),
-    ]);
+    const user = await User.findById(req.user!._id).select("notifications").lean();
+    const allNotifications = user?.notifications ?? [];
+    const notifications = [...allNotifications]
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+      .slice(0, 30)
+      .map((notification) => ({ ...notification, recipient: req.user!._id }));
+    const unreadCount = allNotifications.filter((notification) => !notification.read).length;
 
     res.json({ success: true, notifications, unreadCount });
   })
