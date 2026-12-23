@@ -127,3 +127,25 @@ describe("embedded notifications", () => {
 
     const db = mongoose.connection.db!;
     await migrateLegacyNotifications(db, { apply: true, dropLegacy: false, backendUpdated: false });
+    await migrateLegacyNotifications(db, { apply: true, dropLegacy: false, backendUpdated: false });
+
+    let buyer = await User.findById(buyerId);
+    expect(buyer?.notifications).toHaveLength(1);
+    expect(buyer?.notifications[0]).toMatchObject({
+      _id: notificationId,
+      title: "Legacy notification",
+      message: "Preserve this message",
+      read: false,
+      createdAt,
+    });
+    expect(await db.listCollections({ name: "notifications" }).hasNext()).toBe(true);
+
+    await migrateLegacyNotifications(db, { apply: true, dropLegacy: true, backendUpdated: true });
+    buyer = await User.findById(buyerId);
+    expect(buyer?.notifications).toHaveLength(1);
+    expect(await db.listCollections({ name: "notifications" }).hasNext()).toBe(false);
+  });
+
+  it("retains the legacy collection when a recipient cannot be verified", async () => {
+    await mongoose.connection.collection("notifications").insertOne({
+      _id: new Types.ObjectId(),
