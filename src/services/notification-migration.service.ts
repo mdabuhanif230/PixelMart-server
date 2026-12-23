@@ -78,3 +78,43 @@ export async function migrateLegacyNotifications(
     notification: toEmbeddedNotification(document),
   }));
   const recipientIds = [...new Map(records.map(({ recipient }) => [String(recipient), recipient])).values()];
+  const existingUsers = await userCollection
+    .find({ _id: { $in: recipientIds } }, { projection: { _id: 1 } })
+    .toArray();
+  const existingUserIds = new Set(existingUsers.map((user) => String(user._id)));
+  const missingRecipients = recipientIds.filter((id) => !existingUserIds.has(String(id)));
+  if (missingRecipients.length) {
+    throw new Error(
+      `${missingRecipients.length} notification recipient(s) have no user record; nothing was dropped.`
+    );
+  }
+
+  const ids = records.map(({ notification }) => notification._id);
+  const currentEmbeddings = ids.length
+    ? await userCollection
+        .find({ "notifications._id": { $in: ids } }, { projection: { _id: 1, "notifications._id": 1 } })
+        .toArray()
+    : [];
+  const ownersByNotificationId = new Map<string, string>();
+  for (const user of currentEmbeddings) {
+    for (const notification of user.notifications ?? []) {
+      const notificationId = String(notification._id);
+      const previousOwner = ownersByNotificationId.get(notificationId);
+      if (previousOwner && previousOwner !== String(user._id)) {
+        throw new Error(`Notification ${notificationId} is embedded in multiple users; nothing was dropped.`);
+      }
+      ownersByNotificationId.set(notificationId, String(user._id));
+    }
+  }
+  for (const record of records) {
+    const currentOwner = ownersByNotificationId.get(String(record.notification._id));
+    if (currentOwner && currentOwner !== String(record.recipient)) {
+      throw new Error(`Notification ${String(record.notification._id)} has a different owner; nothing was dropped.`);
+    }
+  }
+
+  console.log(`[notification-migration] legacy records=${records.length}`);
+  if (!options.apply) {
+    console.log("[notification-migration] dry run only; pass --apply to migrate.");
+    return;
+  }
