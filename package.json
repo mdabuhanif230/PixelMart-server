@@ -12,7 +12,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "seed": "tsx src/seed/seed.ts",
-    "admin:reset-password": "tsx src/scripts/reset-admin-password.ts"
+    "admin:reset-password": "tsx src/scripts/reset-admin-password.ts",
+    "migrate:notifications": "tsx src/scripts/migrate-notifications.ts"
   },
   "dependencies": {
     "better-auth": "^1.2.8",
